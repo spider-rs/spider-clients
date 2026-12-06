@@ -44,3 +44,9 @@ Dive into the world of high-speed web crawling with Spider. Whether you're looki
 Your feedback and contributions are highly valued. Should you encounter any issues or have suggestions for improvements, please feel free to open an issue or submit a pull request. Visit our [Contributing Guidelines](https://github.com/spider-rs/spider/blob/master/CONTRIBUTING.md) for more information on how you can contribute to the Spider project.
 
 We're on a mission to make web crawling faster, smarter, and more accessible than ever before. Join us in redefining the boundaries of data extraction and indexing with **Spider**.
+
+## Also from Spider
+
+Spider Shield is a free firewall for Mac, Windows, Linux and Android. It blocks ads, trackers and malware in every app, where a browser extension covers only the browser. Instead of a subscription, Shield shares a little of your spare bandwidth so Spider's customers can load public websites.
+
+[Get Spider Shield](https://spider.cloud/shield/?utm_source=github&utm_medium=readme&utm_campaign=shield-oss&utm_content=spider-clients)
