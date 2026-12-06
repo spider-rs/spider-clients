@@ -10,6 +10,13 @@ export {
   type SpiderSearchToolOptions,
 } from "./tools.js";
 export {
+  spiderBrowser,
+  type SpiderBrowserToolsOptions,
+  type SpiderBrowserSession,
+  type SpiderBrowserSessionOptions,
+  type SpiderBrowserElement,
+} from "./browser.js";
+export {
   SpiderApiError,
   VERSION,
   DEFAULT_BASE_URL,
