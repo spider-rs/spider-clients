@@ -9,7 +9,9 @@ Spider tools for the [Vercel AI SDK](https://ai-sdk.dev). They give a model four
 | `search` | `POST /search` | Ranked results with title, description and URL, or each result's page content |
 | `links` | `POST /links` | The URLs linked from a page or a short crawl |
 
-The package has no runtime dependencies. It calls the API with `fetch` and declares `ai` and `zod` as peer dependencies.
+`spiderBrowser()` adds ten more tools that drive one [Spider cloud browser](https://spider.cloud/browser) session, so a model can click, type and read across several steps. See [Browser tools](#browser-tools).
+
+The package has no runtime dependencies. It calls the API with `fetch` and declares `ai` and `zod` as peer dependencies. The browser tools also need `spider-browser`, an optional peer dependency.
 
 ## Install
 
@@ -71,6 +73,65 @@ Every tool factory takes the same base options:
 
 The full list of request fields is in the [OpenAPI spec](https://spider.cloud/openapi.yaml?utm_source=vercel-ai-sdk&utm_medium=directory&utm_campaign=vercel-ai-sdk-listing).
 
+## Browser tools
+
+Use these when a page needs clicks, typing or a login flow. To only read a page, use `scrape`.
+
+```bash
+npm install @spider-cloud/ai-sdk spider-browser ai zod
+```
+
+```ts
+import { generateText, isStepCount } from "ai";
+import { spiderBrowser } from "@spider-cloud/ai-sdk";
+
+const browser = spiderBrowser();
+
+try {
+  const { text } = await generateText({
+    model: "openai/gpt-5-mini",
+    prompt: "Open books.toscrape.com, go to the Travel category and list the titles with their prices.",
+    tools: browser.tools,
+    stopWhen: isStepCount(10),
+  });
+  console.log(text);
+} finally {
+  await browser.close();
+}
+```
+
+`spiderBrowser()` returns `{ tools, close }`. The session opens on the first `browser_open` call and stays open between tool calls. A session bills for each minute it is open, so call `close()` when the run ends. The server ends a session after 30 minutes.
+
+| Tool | What it does |
+|---|---|
+| `browser_open` | Opens a URL. Starts the session on first use and navigates it after that |
+| `browser_observe` | Lists the visible links, buttons and fields, each with a CSS selector that matches one element |
+| `browser_click` | Clicks an element |
+| `browser_fill` | Types a value into a field |
+| `browser_press` | Presses one key, such as Enter |
+| `browser_wait_for` | Waits until an element appears |
+| `browser_content` | Returns the page's visible text, or its rendered HTML |
+| `browser_screenshot` | Returns a PNG, passed to the model as an image |
+| `browser_evaluate` | Runs a JavaScript expression in the page |
+| `browser_close` | Closes the session |
+
+The browser tool names do not clash with the API tools, so you can pass both:
+
+```ts
+const tools = { ...spiderTools(), ...browser.tools };
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `apiKey` | `process.env.SPIDER_API_KEY` | Spider API key. A browser session needs one |
+| `session` | none | Options for the `spider-browser` session, such as `{ country: "US", stealth: 2 }` |
+| `maxContentChars` | 20,000 | Cut page text, HTML and evaluate results to this length |
+| `maxElements` | 60 | Largest number of elements `browser_observe` returns |
+| `disableEvaluate` | `false` | Leave out `browser_evaluate`, so the model cannot run its own JavaScript in the page |
+| `connect` | opens a `spider-browser` session | Open the session yourself, for tests or a custom client |
+
+`browser_evaluate` runs in the remote page, not on your machine.
+
 ## Errors
 
 A non 2xx answer throws `SpiderApiError` with `status`, `body` and, on 429, `retryAfter` in seconds from the `Retry-After` header. The AI SDK passes the error message to the model as a tool error.
@@ -88,7 +149,7 @@ npm test
 npm run build
 ```
 
-The tests mock `fetch` and never call the network.
+The tests mock `fetch` and the browser session, and never call the network.
 
 ## License
 
