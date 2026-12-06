@@ -100,14 +100,14 @@ try {
 }
 ```
 
-`spiderBrowser()` returns `{ tools, close }`. The session opens on the first `browser_open` call and stays open between tool calls. A session bills for each minute it is open, so call `close()` when the run ends. The server ends a session after 30 minutes.
+`spiderBrowser()` returns `{ tools, close }`. The session opens on the first `browser_open` call and stays open between tool calls. Tool calls run one at a time, in the order the model made them. A session bills while it is open, so call `close()` when the run ends.
 
 | Tool | What it does |
 |---|---|
 | `browser_open` | Opens a URL. Starts the session on first use and navigates it after that |
 | `browser_observe` | Lists the visible links, buttons and fields, each with a CSS selector that matches one element |
 | `browser_click` | Clicks an element |
-| `browser_fill` | Types a value into a field |
+| `browser_fill` | Types a value into a field, or picks an option on a select |
 | `browser_press` | Presses one key, such as Enter |
 | `browser_wait_for` | Waits until an element appears |
 | `browser_content` | Returns the page's visible text, or its rendered HTML |
@@ -126,7 +126,7 @@ const tools = { ...spiderTools(), ...browser.tools };
 | `apiKey` | `process.env.SPIDER_API_KEY` | Spider API key. A browser session needs one |
 | `session` | none | Options for the `spider-browser` session, such as `{ country: "US", stealth: 2 }` |
 | `maxContentChars` | 20,000 | Cut page text, HTML and evaluate results to this length |
-| `maxElements` | 60 | Largest number of elements `browser_observe` returns |
+| `maxElements` | 60 | Largest number of elements `browser_observe` returns in one call. The model pages with `offset` |
 | `disableEvaluate` | `false` | Leave out `browser_evaluate`, so the model cannot run its own JavaScript in the page |
 | `connect` | opens a `spider-browser` session | Open the session yourself, for tests or a custom client |
 
