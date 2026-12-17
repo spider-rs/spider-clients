@@ -6,6 +6,18 @@ ecosystems) — see [Releasing](#releasing) for how versions map to git tags.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-17: JavaScript client 0.3.0
+
+### Added
+
+- `search` and `aiSearch` accept `return_format` and the other scrape options
+  at the top level, plus `tbs` and `auto_pagination`.
+
+### Fixed
+
+- Options passed to `search` under `base` had no effect. The client now sends
+  them at the top level. `base` is deprecated. Set the options directly.
+
 ## 2026-10-01 — Remove the unblocker endpoint
 
 ### Removed

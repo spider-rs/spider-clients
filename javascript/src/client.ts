@@ -324,7 +324,8 @@ export class Spider {
    * @returns {Promise<any>} The result of the crawl, either structured data or a Response object if streaming.
    */
   async search(q: string, params: SearchRequestParams = {}) {
-    return this._apiPost(APIRoutes.Search, { search: q, ...params });
+    const { base, ...rest } = params;
+    return this._apiPost(APIRoutes.Search, { search: q, ...base, ...rest });
   }
 
   /**
@@ -486,7 +487,8 @@ export class Spider {
     prompt: string,
     params: SearchRequestParams = {}
   ): Promise<any> {
-    return this._aiApiPost(APIRoutes.AISearch, { prompt, ...params });
+    const { base, ...rest } = params;
+    return this._aiApiPost(APIRoutes.AISearch, { prompt, ...base, ...rest });
   }
 
   /**
