@@ -670,9 +670,12 @@ export interface SpiderParams {
 /**
  * Represents the options available for making a spider search request.
  */
-export interface SearchRequestParams {
-  /** The base request parameters shared across requests */
-  base?: SpiderParams;
+export interface SearchRequestParams extends Omit<SpiderParams, "url"> {
+  /**
+   * Request parameters shared with scrape and crawl. The client sends them at the top level.
+   * @deprecated Set the parameters directly, e.g. `{ return_format: "markdown" }`.
+   */
+  base?: Partial<SpiderParams>;
   /** The search query string (merged with other params) required */
   search?: string;
   /** Optional limit on the number of websites to search */
@@ -695,6 +698,10 @@ export interface SearchRequestParams {
   num?: number;
   /** Optional page number of search results to fetch */
   page?: number;
+  /** Optional time range filter, e.g. "qdr:d" for the past day */
+  tbs?: string;
+  /** Fetch more result pages until `num` is reached */
+  auto_pagination?: boolean;
   /** Optional cap on websites if a list is provided via text or URL (comma-separated) */
   website_limit?: number;
   /** If true, prioritizes speed over completeness of results */
