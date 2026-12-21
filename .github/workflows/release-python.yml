@@ -11,7 +11,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # The wheel is pure Python, so one build per runner family is a test run, not a
+        # separate artifact. macOS runners queue for long enough to cancel the release.
+        os: [ubuntu-latest, windows-latest]
 
     steps:
       - name: Checkout source
