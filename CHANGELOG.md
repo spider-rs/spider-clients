@@ -6,6 +6,13 @@ ecosystems) — see [Releasing](#releasing) for how versions map to git tags.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-25: Rust client 0.2.1
+
+### Changed
+
+- Responses are gzip compressed and unpacked for you. JSON lines streams stay
+  uncompressed, so each line still arrives as soon as it is sent.
+
 ## 2026-12-17: JavaScript client 0.3.0
 
 ### Added
