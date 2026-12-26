@@ -285,7 +285,7 @@ impl Spider {
     ) -> Result<Response, Error> {
         let url: String = format!("{}/{}", get_api_url(), endpoint);
 
-        let resp = self
+        let mut request = self
             .client
             .post(&url)
             .header(
@@ -293,10 +293,15 @@ impl Spider {
                 format!("Spider-Client/{}", env!("CARGO_PKG_VERSION")),
             )
             .header("Content-Type", content_type)
-            .header("Authorization", format!("Bearer {}", self.api_key))
-            .json(&data)
-            .send()
-            .await?;
+            .header("Authorization", format!("Bearer {}", self.api_key));
+
+        // The client asks for gzip on its own. A JSON lines response is read as it
+        // arrives, and compression can hold small lines back.
+        if content_type.contains("jsonl") || content_type.contains("ndjson") {
+            request = request.header("Accept-Encoding", "identity");
+        }
+
+        let resp = request.json(&data).send().await?;
 
         self.update_rate_limit(resp.headers());
 
@@ -1350,6 +1355,43 @@ mod tests {
 
             Spider::new_with_client(None, client).expect("client to build")
         };
+    }
+
+    /// Answers one request with a gzip body and returns the request's headers in lower case.
+    fn serve_gzip_once() -> (String, std::thread::JoinHandle<String>) {
+        use std::io::{Read, Write};
+        const BODY: &[u8] = &[
+            31, 139, 8, 0, 0, 0, 0, 0, 2, 255, 171, 86, 202, 207, 86, 178, 42, 41, 42, 77, 173, 5,
+            0, 144, 95, 212, 167, 11, 0, 0, 0,
+        ];
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        let served = std::thread::spawn(move || {
+            let (mut socket, _) = listener.accept().unwrap();
+            let (mut head, mut byte) = (Vec::new(), [0u8; 1]);
+            while !head.ends_with(b"\r\n\r\n") {
+                socket.read_exact(&mut byte).unwrap();
+                head.push(byte[0]);
+            }
+            write!(
+                socket,
+                "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-encoding: gzip\r\ncontent-length: {}\r\nconnection: close\r\n\r\n",
+                BODY.len()
+            )
+            .unwrap();
+            socket.write_all(BODY).unwrap();
+            String::from_utf8(head).unwrap().to_lowercase()
+        });
+        (url, served)
+    }
+
+    #[tokio::test]
+    async fn asks_for_gzip_and_unpacks_it() {
+        let (url, served) = serve_gzip_once();
+        let response = Client::new().get(url).send().await.unwrap();
+        let value = parse_response(response).await.unwrap();
+        assert_eq!(value, serde_json::json!({ "ok": true }));
+        assert!(served.join().unwrap().contains("accept-encoding: gzip"));
     }
 
     #[tokio::test]
